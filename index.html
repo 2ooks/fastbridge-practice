@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kindergarten FastBridge Practice</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Nunito',sans-serif;background:#f8fafc;color:#1e293b;min-height:100vh}
+.container{max-width:800px;margin:0 auto;padding:16px}
+h1{text-align:center;font-size:1.8rem;font-weight:800;margin:12px 0 4px}
+.subtitle{text-align:center;color:#64748b;margin-bottom:20px;font-size:.95rem}
+.group-header{font-size:1.2rem;font-weight:700;margin:18px 0 10px;padding-left:4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:12px}
+.card{border-radius:14px;padding:18px;color:#fff;cursor:pointer;transition:transform .15s,box-shadow .15s;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.card:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.card .emoji{font-size:2rem;display:block;margin-bottom:6px}
+.card .name{font-size:1.1rem;font-weight:700}
+.card .desc{font-size:.8rem;opacity:.9;margin-top:4px}
+.disclaimer{background:#fef3c7;border:1px solid #f59e0b;border-radius:10px;padding:14px;margin-top:20px;font-size:.85rem;color:#92400e;text-align:center}
+
+/* Section view */
+.section-view{display:none}
+.section-view.active{display:block}
+#home.active{display:block}
+.back-btn{background:none;border:2px solid #94a3b8;color:#475569;border-radius:8px;padding:8px 16px;font-family:inherit;font-weight:600;cursor:pointer;margin-bottom:12px;font-size:.9rem}
+.back-btn:hover{background:#e2e8f0}
+.section-title{font-size:1.4rem;font-weight:800;margin-bottom:8px}
+.instructions{border-radius:10px;padding:14px;margin-bottom:14px;font-size:.85rem;line-height:1.5;color:#fff}
+
+/* Timer bar */
+.timer-bar-container{height:8px;background:#e2e8f0;border-radius:4px;margin-bottom:8px;overflow:hidden}
+.timer-bar{height:100%;border-radius:4px;transition:width .25s linear}
+.timer-info{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:600;font-size:.95rem}
+.stop-btn{border:none;border-radius:8px;padding:8px 18px;font-family:inherit;font-weight:700;cursor:pointer;color:#fff;font-size:.9rem}
+
+/* Grid */
+.grid{display:grid;gap:6px;margin-bottom:16px}
+.grid-cell{border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;cursor:pointer;user-select:none;border:2px solid #e2e8f0;background:#fff;transition:all .15s;position:relative;min-height:48px;font-size:1.1rem}
+.grid-cell.correct{background:#dcfce7;border-color:#22c55e;color:#166534}
+.grid-cell.correct::after{content:'✓';position:absolute;top:2px;right:5px;font-size:.7rem;color:#22c55e}
+.grid-cell.incorrect{background:#fee2e2;border-color:#ef4444;color:#991b1b}
+.grid-cell.incorrect::after{content:'✗';position:absolute;top:2px;right:5px;font-size:.7rem;color:#ef4444}
+
+/* Flashcard */
+.flashcard{background:#fff;border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.1);padding:32px 24px;text-align:center;margin-bottom:16px;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.flashcard .prompt{font-size:1.6rem;font-weight:800;margin-bottom:16px}
+.flashcard .answer{font-size:1.3rem;font-weight:600;color:#64748b;margin-bottom:16px;min-height:40px}
+.fc-btn{border:none;border-radius:10px;padding:12px 28px;font-family:inherit;font-weight:700;cursor:pointer;font-size:1rem;margin:4px;color:#fff}
+.fc-btn.show{background:#6366f1}
+.fc-btn.correct-btn{background:#22c55e}
+.fc-btn.incorrect-btn{background:#ef4444}
+.fc-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.fc-progress{font-size:.85rem;color:#94a3b8;margin-bottom:8px}
+
+/* Results */
+.results{background:#fff;border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.1);padding:28px;text-align:center}
+.results h2{font-size:1.5rem;margin-bottom:12px}
+.results .score{font-size:3rem;font-weight:800;margin:12px 0}
+.results .detail{color:#64748b;font-size:.95rem;margin-bottom:16px}
+.restart-btn{border:none;border-radius:10px;padding:12px 28px;font-family:inherit;font-weight:700;cursor:pointer;font-size:1rem;color:#fff;margin:4px}
+
+@media(max-width:500px){
+  h1{font-size:1.4rem}
+  .cards{grid-template-columns:1fr}
+  .grid-cell{min-height:42px;font-size:1rem}
+  .flashcard .prompt{font-size:1.3rem}
+}
+</style>
+</head>
+<body>
+<div class="container" id="app">
+
+<!-- HOME SCREEN -->
+<div id="home" class="active">
+<h1>🎒 Kindergarten FastBridge Practice</h1>
+<p class="subtitle">Spring Assessment Prep for Parents & Kids</p>
+
+<div class="group-header">📖 earlyReading</div>
+<div class="cards">
+  <div class="card" style="background:#4F46E5" onclick="startSection('letterSounds')">
+    <span class="emoji">🔤</span><span class="name">Letter Sounds</span>
+    <span class="desc">50 letters · 60 seconds · say the sound</span>
+  </div>
+  <div class="card" style="background:#7C3AED" onclick="startSection('wordSegmenting')">
+    <span class="emoji">✂️</span><span class="name">Word Segmenting</span>
+    <span class="desc">15 words · segment into phonemes</span>
+  </div>
+  <div class="card" style="background:#DC2626" onclick="startSection('nonsenseWords')">
+    <span class="emoji">🤪</span><span class="name">Nonsense Words</span>
+    <span class="desc">30 CVC words · 60 seconds</span>
+  </div>
+  <div class="card" style="background:#EA580C" onclick="startSection('sightWords')">
+    <span class="emoji">👁️</span><span class="name">Sight Words</span>
+    <span class="desc">50 high-frequency words · 60 seconds</span>
+  </div>
+</div>
+
+<div class="group-header">🔢 earlyMath</div>
+<div class="cards">
+  <div class="card" style="background:#0891B2" onclick="startSection('numeralId')">
+    <span class="emoji">🔢</span><span class="name">Numeral Identification</span>
+    <span class="desc">40 numbers · 60 seconds</span>
+  </div>
+  <div class="card" style="background:#059669" onclick="startSection('numberSequence')">
+    <span class="emoji">🔗</span><span class="name">Number Sequence</span>
+    <span class="desc">13 counting & sequence prompts</span>
+  </div>
+  <div class="card" style="background:#CA8A04" onclick="startSection('decomposing')">
+    <span class="emoji">🧩</span><span class="name">Decomposing Numbers</span>
+    <span class="desc">14 missing-addend problems</span>
+  </div>
+</div>
+
+<div class="disclaimer">
+  ⚠️ <strong>Practice Only</strong> — These are practice examples inspired by FastBridge assessments and are <em>not</em> the actual test. Item content, timing, and administration may differ from the real assessment.
+</div>
+</div>
+
+<!-- SECTION CONTAINER (populated dynamically) -->
+<div id="sectionView" class="section-view"></div>
+
+</div>
+
+<script>
+// ===== DATA =====
+const sections = {
+  letterSounds: {
+    type:'grid', title:'🔤 Letter Sounds', color:'#4F46E5', time:60,
+    cols:10,
+    instruction:'Say to your child: "Tell me the <b>sound</b> each letter makes." Point to each letter left-to-right, top-to-bottom. Tap the cell to mark ✓ (correct) or ✗ (incorrect). The timer starts on your first tap.',
+    items:'s,m,a,t,f,r,n,o,p,b,d,i,l,h,k,e,g,c,w,j,u,v,y,z,x,q,s,m,a,t,f,r,n,o,p,b,d,i,l,h,k,e,g,c,w,j,u,v,y,z'.split(',')
+  },
+  nonsenseWords: {
+    type:'grid', title:'🤪 Nonsense Words', color:'#DC2626', time:60,
+    cols:6,
+    instruction:'Say to your child: "These are made-up words. Try to <b>read each word</b> out loud." Tap to mark ✓ or ✗. Timer starts on first tap.',
+    items:'bim,fot,hup,ket,lig,mab,nup,pog,rin,sut,teg,vam,wid,yob,zef,dif,gop,jat,kum,leb,mig,nof,pud,reb,sik,tob,vun,wep,yad,zim'.split(',')
+  },
+  sightWords: {
+    type:'grid', title:'👁️ Sight Words', color:'#EA580C', time:60,
+    cols:10,
+    instruction:'Say to your child: "Read each word as quickly as you can." Tap to mark ✓ or ✗. Timer starts on first tap.',
+    items:'the,and,a,I,to,is,in,it,of,my,he,was,for,on,are,you,with,his,they,at,be,this,have,not,one,had,she,all,we,can,her,said,there,go,see,like,up,no,do,me,come,look,big,an,has,him,will,into,day,play'.split(',')
+  },
+  numeralId: {
+    type:'grid', title:'🔢 Numeral Identification', color:'#0891B2', time:60,
+    cols:8,
+    instruction:'Say to your child: "Tell me what number this is." Point to each number. Tap to mark ✓ or ✗. Timer starts on first tap.',
+    items:(function(){
+      let nums=[];for(let i=0;i<=30;i++)nums.push(i);
+      // shuffle and pick 40
+      for(let i=nums.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[nums[i],nums[j]]=[nums[j],nums[i]]}
+      nums=nums.slice(0,31);
+      // add 9 more random from 0-30
+      while(nums.length<40){let n=Math.floor(Math.random()*31);nums.push(n)}
+      for(let i=nums.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[nums[i],nums[j]]=[nums[j],nums[i]]}
+      return nums.map(String);
+    })()
+  },
+  wordSegmenting: {
+    type:'flashcard', title:'✂️ Word Segmenting', color:'#7C3AED',
+    instruction:'Say each word out loud. Your child should break it into its <b>individual sounds</b> (phonemes). Tap "Show Answer" to see the correct segmentation, then mark ✓ or ✗.',
+    items:[
+      {prompt:'map',answer:'/m/ /a/ /p/  (3 sounds)'},
+      {prompt:'sit',answer:'/s/ /i/ /t/  (3 sounds)'},
+      {prompt:'hug',answer:'/h/ /u/ /g/  (3 sounds)'},
+      {prompt:'bed',answer:'/b/ /e/ /d/  (3 sounds)'},
+      {prompt:'run',answer:'/r/ /u/ /n/  (3 sounds)'},
+      {prompt:'fish',answer:'/f/ /i/ /sh/  (3 sounds)'},
+      {prompt:'shop',answer:'/sh/ /o/ /p/  (3 sounds)'},
+      {prompt:'clap',answer:'/c/ /l/ /a/ /p/  (4 sounds)'},
+      {prompt:'stop',answer:'/s/ /t/ /o/ /p/  (4 sounds)'},
+      {prompt:'frog',answer:'/f/ /r/ /o/ /g/  (4 sounds)'},
+      {prompt:'spin',answer:'/s/ /p/ /i/ /n/  (4 sounds)'},
+      {prompt:'nest',answer:'/n/ /e/ /s/ /t/  (4 sounds)'},
+      {prompt:'lamp',answer:'/l/ /a/ /m/ /p/  (4 sounds)'},
+      {prompt:'shed',answer:'/sh/ /e/ /d/  (3 sounds)'},
+      {prompt:'chip',answer:'/ch/ /i/ /p/  (3 sounds)'}
+    ]
+  },
+  numberSequence: {
+    type:'flashcard', title:'🔗 Number Sequence', color:'#059669',
+    instruction:'Read each prompt to your child. They should answer verbally. Tap "Show Answer" to check, then mark ✓ or ✗.',
+    items:[
+      {prompt:'Count from 1 to 10',answer:'1, 2, 3, 4, 5, 6, 7, 8, 9, 10'},
+      {prompt:'Count from 5 to 15',answer:'5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15'},
+      {prompt:'What number comes after 7?',answer:'8'},
+      {prompt:'What number comes after 13?',answer:'14'},
+      {prompt:'What number comes after 19?',answer:'20'},
+      {prompt:'What number comes before 5?',answer:'4'},
+      {prompt:'What number comes before 10?',answer:'9'},
+      {prompt:'What number comes before 16?',answer:'15'},
+      {prompt:'What number is between 3 and 5?',answer:'4'},
+      {prompt:'What number is between 8 and 10?',answer:'9'},
+      {prompt:'What number is between 14 and 16?',answer:'15'},
+      {prompt:'Count backward from 10 to 1',answer:'10, 9, 8, 7, 6, 5, 4, 3, 2, 1'},
+      {prompt:'What number comes after 25?',answer:'26'}
+    ]
+  },
+  decomposing: {
+    type:'flashcard', title:'🧩 Decomposing Numbers', color:'#CA8A04',
+    instruction:'Say to your child: "What number is missing?" Read the equation and let them fill in the blank. Tap "Show Answer" to check.',
+    items:[
+      {prompt:'3 = 1 + __',answer:'2'},
+      {prompt:'4 = 2 + __',answer:'2'},
+      {prompt:'5 = 3 + __',answer:'2'},
+      {prompt:'5 = 1 + __',answer:'4'},
+      {prompt:'6 = 4 + __',answer:'2'},
+      {prompt:'6 = 2 + __',answer:'4'},
+      {prompt:'7 = 5 + __',answer:'2'},
+      {prompt:'7 = 3 + __',answer:'4'},
+      {prompt:'8 = 5 + __',answer:'3'},
+      {prompt:'8 = 6 + __',answer:'2'},
+      {prompt:'9 = 5 + __',answer:'4'},
+      {prompt:'10 = 7 + __',answer:'3'},
+      {prompt:'10 = 4 + __',answer:'6'},
+      {prompt:'10 = 8 + __',answer:'2'}
+    ]
+  }
+};
+
+let timer=null, timeLeft=0, totalTime=0, timerStarted=false;
+let currentSection=null, correctCount=0, incorrectCount=0;
+let fcIndex=0, fcAnswerShown=false;
+
+function goHome(){
+  clearInterval(timer);
+  document.getElementById('home').classList.add('active');
+  document.getElementById('sectionView').classList.remove('active');
+  document.getElementById('sectionView').innerHTML='';
+  currentSection=null;
+}
+
+function startSection(key){
+  currentSection=key;
+  const s=sections[key];
+  correctCount=0;incorrectCount=0;timerStarted=false;
+  document.getElementById('home').classList.remove('active');
+  const sv=document.getElementById('sectionView');
+  sv.classList.add('active');
+
+  if(s.type==='grid') renderGrid(s,key);
+  else renderFlashcard(s,key);
+}
+
+// ===== GRID SECTIONS =====
+function renderGrid(s){
+  totalTime=s.time;timeLeft=s.time;
+  const sv=document.getElementById('sectionView');
+  sv.innerHTML=`
+    <button class="back-btn" onclick="goHome()">← Back to sections</button>
+    <div class="section-title" style="color:${s.color}">${s.title}</div>
+    <div class="instructions" style="background:${s.color}">${s.instruction}</div>
+    <div class="timer-info">
+      <span id="timerText">⏱ ${s.time}s — tap a cell to start</span>
+      <span id="scoreText">✓ 0 &nbsp; ✗ 0</span>
+    </div>
+    <div class="timer-bar-container"><div class="timer-bar" id="timerBar" style="width:100%;background:${s.color}"></div></div>
+    <button class="stop-btn" id="stopBtn" style="background:${s.color};display:none" onclick="endGrid()">⏹ Stop Early</button>
+    <div class="grid" id="grid" style="grid-template-columns:repeat(${s.cols},1fr)"></div>
+    <div id="resultsArea"></div>
+  `;
+  const grid=document.getElementById('grid');
+  s.items.forEach((item,i)=>{
+    const cell=document.createElement('div');
+    cell.className='grid-cell';
+    cell.textContent=item;
+    cell.dataset.state='none';
+    cell.onclick=()=>toggleCell(cell,s.color);
+    grid.appendChild(cell);
+  });
+}
+
+function toggleCell(cell,color){
+  if(!timerStarted){timerStarted=true;startTimer();document.getElementById('stopBtn').style.display='inline-block'}
+  if(timeLeft<=0)return;
+  const st=cell.dataset.state;
+  if(st==='none'){cell.dataset.state='correct';cell.classList.add('correct');correctCount++}
+  else if(st==='correct'){cell.dataset.state='incorrect';cell.classList.remove('correct');cell.classList.add('incorrect');correctCount--;incorrectCount++}
+  else{cell.dataset.state='none';cell.classList.remove('incorrect');incorrectCount--}
+  updateScore();
+}
+
+function startTimer(){
+  const bar=document.getElementById('timerBar');
+  const txt=document.getElementById('timerText');
+  timer=setInterval(()=>{
+    timeLeft--;
+    if(timeLeft<=0){timeLeft=0;clearInterval(timer);endGrid()}
+    bar.style.width=(timeLeft/totalTime*100)+'%';
+    txt.textContent=`⏱ ${timeLeft}s`;
+  },1000);
+}
+
+function updateScore(){
+  document.getElementById('scoreText').textContent=`✓ ${correctCount}  ✗ ${incorrectCount}`;
+}
+
+function endGrid(){
+  clearInterval(timer);
+  document.getElementById('timerBar').style.width='0%';
+  document.getElementById('timerText').textContent='⏱ Done!';
+  document.getElementById('stopBtn').style.display='none';
+  // disable all cells
+  document.querySelectorAll('.grid-cell').forEach(c=>c.onclick=null);
+  const s=sections[currentSection];
+  const total=correctCount+incorrectCount;
+  const attempted=total;
+  document.getElementById('resultsArea').innerHTML=`
+    <div class="results">
+      <h2>Results</h2>
+      <div class="score" style="color:${s.color}">${correctCount} / ${s.items.length}</div>
+      <div class="detail">✓ Correct: ${correctCount} &nbsp;|&nbsp; ✗ Incorrect: ${incorrectCount} &nbsp;|&nbsp; Not attempted: ${s.items.length-attempted}</div>
+      <button class="restart-btn" style="background:${s.color}" onclick="startSection('${currentSection}')">🔄 Try Again</button>
+      <button class="restart-btn" style="background:#64748b" onclick="goHome()">🏠 Home</button>
+    </div>
+  `;
+}
+
+// ===== FLASHCARD SECTIONS =====
+function renderFlashcard(s){
+  fcIndex=0;fcAnswerShown=false;correctCount=0;incorrectCount=0;
+  const sv=document.getElementById('sectionView');
+  sv.innerHTML=`
+    <button class="back-btn" onclick="goHome()">← Back to sections</button>
+    <div class="section-title" style="color:${s.color}">${s.title}</div>
+    <div class="instructions" style="background:${s.color}">${s.instruction}</div>
+    <div id="fcArea"></div>
+    <div id="resultsArea"></div>
+  `;
+  renderCard(s);
+}
+
+function renderCard(s){
+  if(fcIndex>=s.items.length){showFcResults(s);return}
+  const item=s.items[fcIndex];
+  fcAnswerShown=false;
+  document.getElementById('fcArea').innerHTML=`
+    <div class="fc-progress">${fcIndex+1} of ${s.items.length}</div>
+    <div class="flashcard">
+      <div class="prompt">${item.prompt}</div>
+      <div class="answer" id="fcAnswer">&nbsp;</div>
+      <div class="fc-actions" id="fcActions">
+        <button class="fc-btn show" onclick="showFcAnswer()">👀 Show Answer</button>
+      </div>
+    </div>
+  `;
+}
+
+function showFcAnswer(){
+  const s=sections[currentSection];
+  const item=s.items[fcIndex];
+  document.getElementById('fcAnswer').textContent=item.answer;
+  document.getElementById('fcActions').innerHTML=`
+    <button class="fc-btn correct-btn" onclick="fcMark(true)">✓ Correct</button>
+    <button class="fc-btn incorrect-btn" onclick="fcMark(false)">✗ Incorrect</button>
+  `;
+}
+
+function fcMark(correct){
+  if(correct)correctCount++;else incorrectCount++;
+  fcIndex++;
+  renderCard(sections[currentSection]);
+}
+
+function showFcResults(s){
+  document.getElementById('fcArea').innerHTML='';
+  document.getElementById('resultsArea').innerHTML=`
+    <div class="results">
+      <h2>Results</h2>
+      <div class="score" style="color:${s.color}">${correctCount} / ${s.items.length}</div>
+      <div class="detail">✓ Correct: ${correctCount} &nbsp;|&nbsp; ✗ Incorrect: ${incorrectCount}</div>
+      <button class="restart-btn" style="background:${s.color}" onclick="startSection('${currentSection}')">🔄 Try Again</button>
+      <button class="restart-btn" style="background:#64748b" onclick="goHome()">🏠 Home</button>
+    </div>
+  `;
+}
+</script>
+</body>
+</html>
